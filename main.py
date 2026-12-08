@@ -1,46 +1,51 @@
-"""Entry program for the make.fun bounty "One Bold Line: Crypto and
-AI Predictions for 2027".
+#!/usr/bin/env python3
+"""One Bold Line — a single-sentence prediction for crypto and AI in 2027.
 
-Writes the entry line to entry.txt inside the output directory
-(the MAKEFUN_OUTPUT_DIR environment variable when set, else /output).
-The sealed scorer requires UTF-8 text of 1 to 200 characters that is
-not only whitespace; the line below is 167 characters.
+Running this program writes the entry line, byte for byte, to
+/output/entry.txt as UTF-8 with no trailing newline.
 """
 
 import os
+import sys
 
-TEXT = (
-    "Bitcoin closes 2027 above $250,000 — not on funds or nations, "
-    "but on AI agents settling their invoices in BTC around the "
-    "clock: buyers that never sleep and never sell."
+PREDICTION = (
+    "Bitcoin closes 2027 above $250,000 — not on funds or nations, but on "
+    "AI agents saving their earnings in BTC: buyers that never sleep "
+    "and never sell."
 )
 
+DESTINATION = "/output/entry.txt"
 
-MAX_CHARS = 200
+
+def entry_text():
+    """Return the one line this program exists to publish."""
+    return PREDICTION
 
 
-def validate(text):
-    """Check the entry line against the sealed scorer's limits."""
-    if len(text) == 0 or len(text) > MAX_CHARS:
-        raise ValueError("entry text must be 1-200 characters")
-    if text.strip() == "":
-        raise ValueError("entry text must not be only whitespace")
-    if any(ch in text for ch in "\r\n"):
-        raise ValueError("entry text must be a single line")
+def guard(line):
+    """Refuse to publish anything that is not a single short line."""
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must stay on one line")
+    size = len(line)
+    if size < 1 or size > 200:
+        raise ValueError("entry length %d outside 1..200" % size)
+    if not line.endswith("."):
+        raise ValueError("entry must end as a complete statement")
+    return line
+
+
+def publish(text):
+    folder = os.path.dirname(DESTINATION)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    with open(DESTINATION, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
 
 
 def main():
-    validate(TEXT)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(TEXT)
-    os.chmod(path, 0o644)
-    with open(path, "r", encoding="utf-8") as f:
-        if f.read() != TEXT:
-            raise ValueError("written entry does not match the intended text")
+    publish(guard(entry_text()))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
