@@ -19,13 +19,18 @@ TEXT = (
 MAX_CHARS = 200
 
 
-def main():
-    if not 1 <= len(TEXT) <= MAX_CHARS:
+def validate(text):
+    """Check the entry line against the sealed scorer's limits."""
+    if len(text) == 0 or len(text) > MAX_CHARS:
         raise ValueError("entry text must be 1-200 characters")
-    if not TEXT.strip():
+    if text.strip() == "":
         raise ValueError("entry text must not be only whitespace")
-    if "\n" in TEXT or "\r" in TEXT:
+    if any(ch in text for ch in "\r\n"):
         raise ValueError("entry text must be a single line")
+
+
+def main():
+    validate(TEXT)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
